@@ -160,7 +160,7 @@ app.get('/api/v1/pedidos/:id', verificarToken, async (req, res) => {
 });
 
 // 5. SERVICIO AJUSTES: Cancelar pedido pendiente y devolver stock (Transacción ACID)
-app.patch('/api/v1/pedidos/:id', verificarToken, async (req, res) => {
+const cancelarPedidoHandler = async (req, res) => {
     const conn = await db.getConnection();
     try {
         await conn.beginTransaction();
@@ -198,14 +198,12 @@ app.patch('/api/v1/pedidos/:id', verificarToken, async (req, res) => {
     } finally {
         conn.release();
     }
-});
+};
+
+app.patch('/api/v1/pedidos/:id', verificarToken, cancelarPedidoHandler);
+app.delete('/api/v1/pedidos/:id/reserva', verificarToken, cancelarPedidoHandler);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Servidor corriendo en http://0.0.0.0:${PORT}`);
 });
-
-
-//app.listen(process.env.PORT, () => {
-  //  console.log(`Servidor corriendo en http://localhost:${process.env.PORT}`);
-//});
